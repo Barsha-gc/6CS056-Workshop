@@ -23,6 +23,17 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Course search route (Workshop 5)
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
+
+    // Student data route (Workshop 5)
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
+
+    // Student CRUD routes
     Route::resource('students', StudentController::class);
+
+    // Course CRUD routes
     Route::resource('courses', CourseController::class);
 });
