@@ -1,55 +1,80 @@
+
 <x-layouts.app title="Courses">
-    <div class="page-heading">
-        <h1>Courses</h1>
-        <a class="button" href="{{ route('courses.create') }}">Create Course</a>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Courses</h1>
+            <p class="mt-1 text-sm text-gray-500">Manage and view all available courses.</p>
+        </div>
+
+        <a href="{{ route('courses.create') }}"
+           class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition">
+            + Create Course
+        </a>
     </div>
 
-    <input
-        type="text"
-        id="course-search"
-        placeholder="Search Courses"
-    >
+    <div class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+        <div class="border-b border-gray-200 p-4 sm:p-5">
+            <input
+                type="text"
+                id="course-search"
+                placeholder="Search courses..."
+                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+            >
+        </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Difficulty</th>
-                <th>Active</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[750px] text-left text-sm">
+                <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-600">
+                    <tr>
+                        <th class="px-6 py-4 font-semibold">Name</th>
+                        <th class="px-6 py-4 font-semibold">Duration</th>
+                        <th class="px-6 py-4 font-semibold">Fee</th>
+                        <th class="px-6 py-4 font-semibold">Difficulty</th>
+                        <th class="px-6 py-4 font-semibold">Active</th>
+                        <th class="px-6 py-4 font-semibold">Actions</th>
+                    </tr>
+                </thead>
 
-        <tbody id="course-table-body">
-            @forelse ($courses as $course)
-                <tr>
-                    <td>{{ $course->name }}</td>
-                    <td>{{ $course->duration }}</td>
-                    <td>{{ number_format((float) $course->fee, 2) }}</td>
-                    <td>{{ $course->difficulty }}</td>
-                    <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
-                    <td class="actions">
-                        <a class="button button-secondary"
-                           href="{{ route('courses.show', $course) }}">View</a>
+                <tbody id="course-table-body" class="divide-y divide-gray-100 text-gray-700">
+                    @forelse ($courses as $course)
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 font-medium text-gray-900">{{ $course->name }}</td>
+                            <td class="px-6 py-4">{{ $course->duration }}</td>
+                            <td class="px-6 py-4">{{ number_format((float) $course->fee, 2) }}</td>
+                            <td class="px-6 py-4">{{ $course->difficulty }}</td>
+                            <td class="px-6 py-4">
+                                @if ($course->is_active)
+                                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Yes</span>
+                                @else
+                                    <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">No</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('courses.show', $course) }}"
+                                       class="rounded-md bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">View</a>
 
-                        <a class="button button-secondary"
-                           href="{{ route('courses.edit', $course) }}">Edit</a>
+                                    <a href="{{ route('courses.edit', $course) }}"
+                                       class="rounded-md bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200">Edit</a>
 
-                        <x-delete-form
-                            :action="route('courses.destroy', $course)"
-                            label="Delete"
-                        />
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6">No courses found.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+                                    <x-delete-form
+                                        :action="route('courses.destroy', $course)"
+                                        label="Delete"
+                                    />
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-10 text-center text-gray-500">
+                                No courses found.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 
     <script>
         const searchInput = document.getElementById('course-search');
@@ -79,7 +104,7 @@
         function renderCourses(courses) {
             if (courses.length === 0) {
                 tableBody.innerHTML =
-                    '<tr><td colspan="6">No courses found.</td></tr>';
+                    '<tr><td colspan="6" class="px-6 py-10 text-center text-gray-500">No courses found.</td></tr>';
                 return;
             }
 
@@ -91,37 +116,34 @@
                 const deleteLink = deleteUrl.replace('__COURSE_ID__', id);
 
                 return `
-                    <tr>
-                        <td>${escapeHtml(course.name)}</td>
-                        <td>${escapeHtml(course.duration)}</td>
-                        <td>${Number(course.fee).toFixed(2)}</td>
-                        <td>${escapeHtml(course.difficulty)}</td>
-                        <td>${course.is_active ? 'Yes' : 'No'}</td>
-                        <td class="actions">
-                            <a class="button button-secondary"
-                               href="${showLink}">View</a>
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4 font-medium text-gray-900">${escapeHtml(course.name)}</td>
+                        <td class="px-6 py-4">${escapeHtml(course.duration)}</td>
+                        <td class="px-6 py-4">${Number(course.fee).toFixed(2)}</td>
+                        <td class="px-6 py-4">${escapeHtml(course.difficulty)}</td>
+                        <td class="px-6 py-4">
+                            ${course.is_active
+                                ? '<span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Yes</span>'
+                                : '<span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">No</span>'}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <a class="rounded-md bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                                   href="${showLink}">View</a>
 
-                            <a class="button button-secondary"
-                               href="${editLink}">Edit</a>
+                                <a class="rounded-md bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200"
+                                   href="${editLink}">Edit</a>
 
-                            <form method="POST"
-                                  action="${deleteLink}"
-                                  class="delete-form">
-
-                                <input type="hidden"
-                                       name="_token"
-                                       value="${escapeHtml(csrfToken)}">
-
-                                <input type="hidden"
-                                       name="_method"
-                                       value="DELETE">
-
-                                <button
-                                    type="submit"
-                                    class="button button-danger"
-                                    onclick="return confirm('Are you sure you want to delete this item?')"
-                                >Delete</button>
-                            </form>
+                                <form method="POST" action="${deleteLink}">
+                                    <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit"
+                                            class="rounded-md bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                                            onclick="return confirm('Are you sure you want to delete this item?')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -166,7 +188,7 @@
                 }
 
                 tableBody.innerHTML =
-                    '<tr><td colspan="6">Something went wrong. Please try again.</td></tr>';
+                    '<tr><td colspan="6" class="px-6 py-10 text-center text-red-600">Something went wrong. Please try again.</td></tr>';
 
                 console.error('Course search error:', error);
             }

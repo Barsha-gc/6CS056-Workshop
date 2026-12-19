@@ -32,34 +32,54 @@
     required
 />
 
-<div class="form-group">
-    <label for="difficulty">Difficulty</label>
-    <select id="difficulty" name="difficulty" required>
+<div class="mb-5">
+    <label for="difficulty"
+           class="mb-2 block text-sm font-semibold text-gray-700">
+        Difficulty
+        <span class="text-red-500">*</span>
+    </label>
+
+    <select
+        id="difficulty"
+        name="difficulty"
+        required
+        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 @error('difficulty') border-red-500 @enderror"
+    >
         <option value="">Select difficulty</option>
+
         @foreach (['Easy', 'Medium', 'Hard'] as $difficulty)
             <option
                 value="{{ $difficulty }}"
                 @selected(old('difficulty', $course?->difficulty) === $difficulty)
-            >{{ $difficulty }}</option>
+            >
+                {{ $difficulty }}
+            </option>
         @endforeach
     </select>
+
     @error('difficulty')
-        <p class="error">{{ $message }}</p>
+        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
     @enderror
 </div>
 
-<div class="form-group checkbox-group">
+<div class="mb-5">
     <input type="hidden" name="is_active" value="0">
-    <label>
+
+    <label class="inline-flex items-center gap-3 cursor-pointer">
         <input
             type="checkbox"
             name="is_active"
             value="1"
+            class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-200"
             @checked(old('is_active', $course?->is_active ?? true))
         >
-        Active
+
+        <span class="text-sm font-semibold text-gray-700">
+            Active
+        </span>
     </label>
+
     @error('is_active')
-        <p class="error">{{ $message }}</p>
+        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
     @enderror
 </div>
